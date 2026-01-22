@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Alat Tulis – Pondok Labu</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+:root{
+--biru-muda:#00a8e8;
+--biru-gelap:#007ea7;
+--bg-light:#f4fbff;
+}
+body{background:var(--bg-light)}
+header{
+background:var(--biru-muda);
+padding:15px 5%;
+color:#fff;
+position:sticky;top:0;z-index:1000;
+box-shadow:0 2px 10px rgba(0,0,0,.1)
+}
+.top-nav{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:bold;cursor:pointer}
+.search-bar{display:flex;flex-grow:1;margin:0 40px}
+.search-bar input{
+width:100%;padding:10px 25px;border:none;
+border-radius:20px 0 0 20px;outline:none
+}
+.search-bar button{
+padding:10px 20px;background:var(--biru-gelap);
+color:#fff;border:none;border-radius:0 20px 20px 0;cursor:pointer
+}
+
+/* Keranjang Info */
+.cart-info { cursor: pointer; background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 20px; font-weight: bold; transition: 0.3s; }
+.cart-info:hover { background: rgba(255,255,255,0.4); }
+
+.container{display:flex;padding:20px 5%;gap:20px}
+.sidebar{
+width:250px;background:#fff;padding:20px;border-radius:12px;
+height:fit-content;box-shadow:0 2px 5px rgba(0,0,0,.05)
+}
+.sidebar h3{margin-bottom:15px;color:var(--biru-gelap)}
+.sidebar ul{list-style:none}
+.sidebar li{
+padding:12px;border-radius:8px;cursor:pointer;
+transition:.3s;margin-bottom:5px;font-size:14px
+}
+.sidebar li:hover{background:#e1f5fe;color:var(--biru-muda)}
+.sidebar li.active{background:var(--biru-muda);color:#fff;font-weight:bold}
+
+.content{flex-grow:1}
+.product-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+gap:20px
+}
+.product-card{
+background:#fff;padding:15px;border-radius:12px;
+border:1px solid #eef2f5;transition:.3s;
+display: flex; flex-direction: column;
+}
+.product-card:hover{
+transform:translateY(-5px);
+box-shadow:0 8px 20px rgba(0,0,0,.1)
+}
+.product-card img{
+width:100%;height:150px;object-fit:contain;margin-bottom:15px
+}
+.title{font-size:14px;margin-bottom:10px;height:40px;overflow:hidden; font-weight: 500;}
+.price{color:var(--biru-muda);font-size:18px;font-weight:bold; margin-bottom: 15px;}
+
+/* Tombol Beli */
+.add-to-cart {
+    background: var(--biru-muda); color: white; border: none;
+    padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s;
+}
+.add-to-cart:hover { background: var(--biru-gelap); }
+
+.badge{
+font-size:11px;background:#e3f2fd;color:#1976d2;
+padding:4px 8px;border-radius:5px;font-weight:bold; width: fit-content; margin-bottom: 8px;
+}
+
+/* Modal Styling */
+#cartModal {
+    display: none; position: fixed; z-index: 2000; left: 0; top: 0;
+    width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+}
+.modal-content {
+    background: white; margin: 5% auto; padding: 25px; width: 90%; max-width: 500px;
+    border-radius: 15px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+.close-modal { position: absolute; right: 20px; top: 15px; font-size: 28px; cursor: pointer; color: #999; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+
+/* Form Styling */
+.form-group { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+.form-group input, .form-group textarea, .form-group select {
+    padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none;
+}
+.form-group input:focus { border-color: var(--biru-muda); }
+
+.btn-primary {
+    display: block; width: 100%; background: #25d366; color: white; text-align: center;
+    padding: 15px; border-radius: 10px; text-decoration: none; margin-top: 20px; font-weight: bold; border: none; cursor: pointer;
+}
+
+footer{ background:#007ea7; color:white; padding:25px 5%; margin-top:40px; }
+.footer-wrap{ display:flex; flex-wrap:wrap; gap:30px; justify-content:space-between; }
+.footer-box{ max-width:300px; }
+.footer-bottom{ text-align:center; margin-top:20px; font-size:13px; opacity:0.9; }
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="top-nav">
+<div class="logo">AlatTulisKu.ID</div>
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Cari alat tulis...">
+</div>
+<div class="cart-info" onclick="toggleModal()">
+    🛒 Keranjang (<span id="cartCount">0</span>)
+</div>
+</div>
+</header>
+
+<div class="container">
+<aside class="sidebar">
+<h3>Kategori</h3>
+<ul>
+<li class="filter-btn active" data-category="semua">Semua Produk</li>
+<li class="filter-btn" data-category="pena">Pulpen & Pena</li>
+<li class="filter-btn" data-category="spidol">Spidol</li>
+<li class="filter-btn" data-category="pensil">Pensil</li>
+<li class="filter-btn" data-category="lain">ATK Lainnya</li>
+</ul>
+</aside>
+
+<section class="content">
+<h2 style="margin-bottom:20px">Produk Terbaru</h2>
+
+<div class="product-grid" id="productGrid">
+
+<div class="product-card" data-cat="pena" data-name="Pulpen Standard AE-7 Hitam" data-price="2900">
+<img src="https://tse4.mm.bing.net/th/id/OIP.6H7pB3LeKL5X1g2SASv62gHaHa?pid=Api&P=0&h=180">
+<span class="badge">Ready</span>
+<p class="title">Pulpen Standard AE-7 Hitam</p>
+<p class="price">Rp2.900</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="pena" data-name="Joyko Q-Gel 0.5mm" data-price="38900">
+<img src="https://tse3.mm.bing.net/th/id/OIP.LwF00dQxRqCKl9vtEDyvegHaHa?pid=Api&P=0&h=180">
+<span class="badge">Best Seller</span>
+<p class="title">Joyko Q-Gel 0.5mm</p>
+<p class="price">Rp38.900</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="spidol" data-name="Snowman Boardmarker" data-price="7900">
+<img src="https://tse4.mm.bing.net/th/id/OIP.4U7biU0KNI74-eHOumuWRwHaHa?pid=Api&P=0&h=180">
+<span class="badge">Ready</span>
+<p class="title">Snowman Boardmarker</p>
+<p class="price">Rp7.900</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="spidol" data-name="Stabilo Boss Original" data-price="12500">
+<img src="https://tse2.mm.bing.net/th/id/OIP.7z3oyp4yByzetiozGQqdrgHaJK?pid=Api&P=0&h=180">
+<span class="badge">Favorit</span>
+<p class="title">Stabilo Boss Original</p>
+<p class="price">Rp12.500</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="pensil" data-name="Pensil Faber Castell 2B" data-price="5500">
+<img src="https://tse2.mm.bing.net/th/id/OIP.6siNNCRA1Pm36sGmQRWUowHaHa?pid=Api&P=0&h=180">
+<span class="badge">Ready</span>
+<p class="title">Pensil Faber Castell 2B</p>
+<p class="price">Rp5.500</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="lain" data-name="Penghapus Joyko Putih" data-price="2000">
+<img src="https://tse4.mm.bing.net/th/id/OIP.Za8QTf3WvSJJPMq5-7EQ4AHaHa?pid=Api&P=0&h=180">
+<span class="badge">Murah</span>
+<p class="title">Penghapus Joyko Putih</p>
+<p class="price">Rp2.000</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="lain" data-name="Buku Tulis Sidu 38 Lembar" data-price="4500">
+<img src="https://tse1.mm.bing.net/th/id/OIP.-C-PaKBvn3hc1laCCj7xAgHaHa?pid=Api&P=0&h=180">
+<span class="badge">Ready</span>
+<p class="title">Buku Tulis Sidu 38 Lembar</p>
+<p class="price">Rp4.500</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="lain" data-name="Correction Tape Joyko" data-price="6500">
+<img src="https://tse4.mm.bing.net/th/id/OIP.ifeoKqS18cLPl2l47eQ18wHaHa?pid=Api&P=0&h=180">
+<span class="badge">Ready</span>
+<p class="title">Correction Tape Joyko</p>
+<p class="price">Rp6.500</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+<div class="product-card" data-cat="lain" data-name="Penggaris Besi 30cm" data-price="7000">
+<img src="https://tse3.mm.bing.net/th/id/OIP.A0d3hN9CGlK-mf2DndJhYQHaHa?pid=Api&P=0&h=180">
+<span class="badge">Baru</span>
+<p class="title">Penggaris Besi 30cm</p>
+<p class="price">Rp7.000</p>
+<button class="add-to-cart">Tambah ke Keranjang</button>
+</div>
+
+</div>
+</section>
+</div>
+
+<div id="cartModal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="toggleModal()">&times;</span>
+        
+        <div id="cartStep1">
+            <h3>🛒 Keranjang Belanja</h3>
+            <hr style="margin:15px 0; border: 0; border-top: 1px solid #eee;">
+            <div id="cartItems" style="max-height: 250px; overflow-y: auto; margin-bottom: 15px;">
+                </div>
+            <div style="font-weight:bold; font-size:18px; display:flex; justify-content:space-between; border-top: 2px solid #eee; padding-top: 15px;">
+                <span>Total:</span>
+                <span id="cartTotal" style="color:var(--biru-muda)">Rp0</span>
+            </div>
+            <button class="btn-primary" onclick="goToStep2()">Lanjut ke Pengiriman</button>
+        </div>
+
+        <div id="cartStep2" style="display:none">
+            <h3>📍 Detail Pengiriman</h3>
+            <p style="font-size: 13px; color: #666; margin-top: 5px;">Lengkapi data untuk proses pengiriman</p>
+            <div class="form-group">
+                <input type="text" id="buyerName" placeholder="Nama Lengkap">
+                <input type="text" id="buyerPhone" placeholder="Nomor WhatsApp (Contoh: 0812...)">
+                <textarea id="buyerAddress" placeholder="Alamat Lengkap Pengiriman"></textarea>
+                <select id="paymentMethod">
+                    <option value="">Pilih Metode Pembayaran</option>
+                    <option value="Transfer Bank">Transfer Bank (BCA/Mandiri)</option>
+                    <option value="E-Wallet">E-Wallet (Dana/OVO/Gopay)</option>
+                    <option value="COD">COD (Hanya Pondok Labu)</option>
+                </select>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px">
+                <button onclick="goToStep1()" style="padding:15px; border-radius:10px; border:none; background:#eee; cursor:pointer; font-weight:bold;">Kembali</button>
+                <button onclick="processCheckout()" style="padding:15px; border-radius:10px; border:none; background:#25d366; color:white; font-weight:bold; cursor:pointer">Kirim ke WA</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- LOGIKA FILTER & SEARCH ---
+const btns=document.querySelectorAll('.filter-btn');
+const products=document.querySelectorAll('.product-card');
+
+btns.forEach(btn=>{
+    btn.onclick=()=>{
+        btns.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat=btn.dataset.category;
+        products.forEach(p=>{
+            p.style.display=(cat==='semua'||p.dataset.cat===cat)?'flex':'none';
+        });
+    };
+});
+
+document.getElementById('searchInput').onkeyup=e=>{
+    const val=e.target.value.toLowerCase();
+    products.forEach(p=>{
+        p.style.display=p.innerText.toLowerCase().includes(val)?'flex':'none';
+    });
+};
+
+// --- LOGIKA KERANJANG ---
+let cart = [];
+
+document.querySelectorAll('.add-to-cart').forEach(button => {
+    button.onclick = (e) => {
+        const card = e.target.closest('.product-card');
+        const name = card.dataset.name;
+        const price = parseInt(card.dataset.price);
+        
+        const existing = cart.find(item => item.name === name);
+        if(existing) {
+            existing.qty++;
+        } else {
+            cart.push({ name, price, qty: 1 });
+        }
+        updateCartUI();
+        alert(name + " masuk keranjang!");
+    };
+});
+
+function updateCartUI() {
+    const cartCount = document.getElementById('cartCount');
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+    
+    cartCount.innerText = cart.reduce((acc, curr) => acc + curr.qty, 0);
+    cartItems.innerHTML = '';
+    let total = 0;
+    
+    cart.forEach((item, index) => {
+        total += item.price * item.qty;
+        cartItems.innerHTML += `
+            <div class="cart-item">
+                <div style="max-width: 60%">
+                    <div style="font-weight:bold; font-size:14px">${item.name}</div>
+                    <div style="font-size:12px; color:#666">Rp${item.price.toLocaleString()} x ${item.qty}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:10px">
+                    <span style="font-weight:bold">Rp${(item.price * item.qty).toLocaleString()}</span>
+                    <button onclick="removeFromCart(${index})" style="color:red; border:none; background:none; cursor:pointer; font-size:18px">&times;</button>
+                </div>
+            </div>
+        `;
+    });
+    
+    if(cart.length === 0) cartItems.innerHTML = '<p style="text-align:center; color:#999; padding:20px">Keranjang kosong.</p>';
+    cartTotal.innerText = 'Rp' + total.toLocaleString();
+}
+
+function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartUI();
+}
+
+function toggleModal() {
+    const modal = document.getElementById('cartModal');
+    modal.style.display = (modal.style.display === 'block') ? 'none' : 'block';
+    if(modal.style.display === 'block') goToStep1();
+}
+
+function goToStep1() {
+    document.getElementById('cartStep1').style.display = 'block';
+    document.getElementById('cartStep2').style.display = 'none';
+}
+
+function goToStep2() {
+    if(cart.length === 0) return alert("Keranjang masih kosong!");
+    document.getElementById('cartStep1').style.display = 'none';
+    document.getElementById('cartStep2').style.display = 'block';
+}
+
+function processCheckout() {
+    const name = document.getElementById('buyerName').value;
+    const phone = document.getElementById('buyerPhone').value;
+    const address = document.getElementById('buyerAddress').value;
+    const payment = document.getElementById('paymentMethod').value;
+
+    if(!name || !phone || !address || !payment) {
+        return alert("Mohon lengkapi semua data pengiriman!");
+    }
+
+    let itemDetails = "";
+    let total = 0;
+    cart.forEach(item => {
+        itemDetails += `- ${item.name} (x${item.qty})%0A`;
+        total += item.price * item.qty;
+    });
+
+    let waMessage = `*PESANAN BARU - ALATTULISKU.ID*%0A`;
+    waMessage += `-----------------------------------%0A`;
+    waMessage += `*Data Pembeli*%0A`;
+    waMessage += `Nama: ${name}%0A`;
+    waMessage += `WhatsApp: ${phone}%0A`;
+    waMessage += `Alamat: ${address}%0A%0A`;
+    waMessage += `*Daftar Belanja*%0A${itemDetails}%0A`;
+    waMessage += `*Metode Bayar:* ${payment}%0A`;
+    waMessage += `-----------------------------------%0A`;
+    waMessage += `*Total Harga: Rp${total.toLocaleString()}*%0A`;
+    waMessage += `_(Belum termasuk ongkir)_`;
+
+    const waLink = `https://wa.me/6285173120409?text=${waMessage}`;
+    window.open(waLink, '_blank');
+}
+</script>
+
+</body>
+<footer>
+  <div class="footer-wrap">
+    <div class="footer-box">
+      <h4>AlatTulisKu.ID</h4>
+      <p>Toko alat tulis lengkap untuk sekolah, kantor, dan kebutuhan harian area Pondok Labu.</p>
+    </div>
+    <div class="footer-box">
+      <h4>Alamat</h4>
+      <p>Pondok Labu, Jakarta Selatan<br>Buka: 08.00 – 21.00</p>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 AlatTulisKu.ID • All Rights Reserved</div>
+</footer>
+</html>
